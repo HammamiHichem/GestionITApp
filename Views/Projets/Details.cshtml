@@ -1,0 +1,34 @@
+@* Fichier : Views/Projets/Details.cshtml *@
+@model GestionITApp.Models.Projet
+
+@{
+    ViewData["Title"] = "Détails du Projet";
+}
+
+<h1>@Model.Nom</h1>
+<hr />
+
+<div>
+    <h4>Détails du Projet</h4>
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Description)</dd>
+        
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DateDebut)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.DateDebut)</dd>
+        
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DateFinEstimee)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.DateFinEstimee)</dd>
+        
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Statut)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Statut)</dd>
+        
+        <dt class="col-sm-3">Chef de Projet</dt>
+        <dd class="col-sm-9">@(Model.ChefProjet?.Prenom) @(Model.ChefProjet?.Nom) (@(Model.ChefProjet?.Email))</dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">Modifier</a>
+    <a asp-action="Index" class="btn btn-secondary">Retour à la liste</a>
+</div>

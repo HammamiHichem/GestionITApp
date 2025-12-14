@@ -1,0 +1,177 @@
+﻿@model GestionITApp.Models.IncidentStats
+
+@{
+    ViewData["Title"] = "Tableau de Bord des Incidents IT";
+    var statusDataJson = System.Text.Json.JsonSerializer.Serialize(Model.StatusCounts);
+    var priorityDataJson = System.Text.Json.JsonSerializer.Serialize(Model.PriorityCounts);
+
+    int totalIncidents = Model.StatusCounts.Values.Sum();
+    int ouvert = Model.StatusCounts.ContainsKey("Ouvert") ? Model.StatusCounts["Ouvert"] : 0;
+    int enCours = Model.StatusCounts.ContainsKey("En cours") ? Model.StatusCounts["En cours"] : 0;
+    int ferme = Model.StatusCounts.ContainsKey("Fermé") ? Model.StatusCounts["Fermé"] : 0;
+    int critique = Model.PriorityCounts.ContainsKey("Critique") ? Model.PriorityCounts["Critique"] : 0;
+}
+
+<style>
+.kpi-card-gradient {
+    border: none;
+    transition: transform 0.3s ease;
+}
+.kpi-card-gradient:hover {
+    transform: translateY(-5px);
+}
+.kpi-card-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #ff4d6d 100%);
+}
+.kpi-card-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ffdb60 100%);
+}
+.kpi-card-success {
+    background: linear-gradient(135deg, #198754 0%, #4caf78 100%);
+}
+.kpi-card-info {
+    background: linear-gradient(135deg, #0d6efd 0%, #00d4ff 100%);
+}
+.chart-card-header {
+    border-bottom: 3px solid #007bff;
+}
+</style>
+
+<div class="container py-5">
+    <h1 class="display-5 text-center mb-4 fw-light text-primary">@ViewData["Title"]</h1>
+    <p class="text-center text-muted mb-5">Aperçu en temps réel de l'état de la gestion des incidents.</p>
+
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow-lg kpi-card-danger text-white rounded-4">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="card-title text-uppercase fw-normal mb-1">Ouverts</h6>
+                        <p class="display-5 fw-bold mb-0">@ouvert</p>
+                    </div>
+                    <i class="bi bi-exclamation-circle display-4 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow-lg kpi-card-warning text-dark rounded-4">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="card-title text-uppercase fw-normal mb-1">En cours</h6>
+                        <p class="display-5 fw-bold mb-0">@enCours</p>
+                    </div>
+                    <i class="bi bi-hourglass-split display-4 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow-lg kpi-card-success text-white rounded-4">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="card-title text-uppercase fw-normal mb-1">Fermés</h6>
+                        <p class="display-5 fw-bold mb-0">@ferme</p>
+                    </div>
+                    <i class="bi bi-check-circle display-4 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow-lg kpi-card-info text-white rounded-4">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="card-title text-uppercase fw-normal mb-1">Priorité Critique</h6>
+                        <p class="display-5 fw-bold mb-0">@critique</p>
+                    </div>
+                    <i class="bi bi-bug display-4 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-lg rounded-4 border-0">
+                <div class="card-header bg-white chart-card-header fw-bold fs-5 text-dark p-3">
+                    Répartition des Incidents par Statut
+                </div>
+                <div class="card-body p-4">
+                    @if(totalIncidents > 0)
+                    {
+                        <canvas id="statusChart" style="max-height:350px;"></canvas>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">Aucun incident enregistré.</div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-lg rounded-4 border-0">
+                <div class="card-header bg-white chart-card-header fw-bold fs-5 text-dark p-3">
+                    Répartition des Incidents par Priorité
+                </div>
+                <div class="card-body p-4">
+                    @if(totalIncidents > 0)
+                    {
+                        <canvas id="priorityChart" style="max-height:350px;"></canvas>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">Aucun incident enregistré.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12 text-center">
+            <p class="lead fs-4 text-secondary">Statistiques globales: <strong class="text-primary">@totalIncidents</strong> incidents</p>
+            <a asp-controller="Incidents" asp-action="Index" class="btn btn-primary btn-lg rounded-3 shadow-sm px-5">
+                Accéder au Suivi des Incidents <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const statusData = @Html.Raw(statusDataJson);
+        const priorityData = @Html.Raw(priorityDataJson);
+
+        function getColors(labels) {
+            const colorMap = {
+                'Ouvert':'#dc3545',
+                'En cours':'#ffc107',
+                'Fermé':'#198754',
+                'Critique':'#dc3545',
+                'Haute':'#fd7e14',
+                'Moyenne':'#0d6efd',
+                'Faible':'#6c757d'
+            };
+            return labels.map(label => colorMap[label]||'#6c757d');
+        }
+
+        const statusLabels = Object.keys(statusData);
+        const statusValues = Object.values(statusData);
+        if(statusLabels.length > 0){
+            new Chart(document.getElementById('statusChart'),{
+                type:'doughnut',
+                data:{labels:statusLabels,datasets:[{data:statusValues,backgroundColor:getColors(statusLabels),hoverOffset:4}]},
+                options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{padding:20}}}}
+            });
+        }
+
+        const priorityLabels = Object.keys(priorityData);
+        const priorityValues = Object.values(priorityData);
+        if(priorityLabels.length > 0){
+            new Chart(document.getElementById('priorityChart'),{
+                type:'bar',
+                data:{labels:priorityLabels,datasets:[{label:"Nombre d'Incidents",data:priorityValues,backgroundColor:getColors(priorityLabels),borderWidth:1}]},
+                options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}},plugins:{legend:{display:false}}}
+            });
+        }
+    </script>
+}

@@ -1,0 +1,33 @@
+@* Fichier : Views/Fournisseurs/Details.cshtml *@
+@model GestionITApp.Models.Fournisseur
+
+@{
+    ViewData["Title"] = "Détails du Fournisseur";
+}
+
+<h1>Détails : @Model.NomSociete</h1>
+<hr />
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ContactPrincipal)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.ContactPrincipal)</dd>
+        
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Email)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Email)</dd>
+        
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Telephone)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Telephone)</dd>
+        
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DetailsContrat)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.DetailsContrat)</dd>
+        
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DateRenouvellement)</dt>
+        <dd class="col-sm-9">@(Model.DateRenouvellement.HasValue ? Model.DateRenouvellement.Value.ToShortDateString() : "N/A")</dd>
+    </dl>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">Modifier</a>
+    <a asp-action="Index" class="btn btn-secondary">Retour à la liste</a>
+</div>

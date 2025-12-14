@@ -1,0 +1,103 @@
+@model GestionITApp.Models.Incident
+
+@{
+    ViewData["Title"] = "Éditer l'Incident";
+}
+
+<div class="container py-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-6 text-dark fw-bold border-bottom border-primary border-3 pb-2">
+            <i class="bi bi-pencil-square me-2"></i> @ViewData["Title"] #@Model.Id
+        </h1>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-lg p-4">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="DeclarantId" />
+                    <input type="hidden" asp-for="DateDeclaration" />
+                    <input type="hidden" asp-for="Declarant" /> @* Doit être masqué si utilisé pour la validation *@
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group mb-3">
+                                <label asp-for="Titre" class="control-label fw-bold"></label>
+                                <input asp-for="Titre" class="form-control" />
+                                <span asp-validation-for="Titre" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label asp-for="Priorite" class="control-label fw-bold"></label>
+                                <select asp-for="Priorite" class="form-control">
+                                    <option value="Faible">Faible</option>
+                                    <option value="Moyenne">Moyenne</option>
+                                    <option value="Haute">Haute</option>
+                                    <option value="Critique">Critique</option>
+                                </select>
+                                <span asp-validation-for="Priorite" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label asp-for="Description" class="control-label fw-bold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Statut" class="control-label fw-bold"></label>
+                                <select asp-for="Statut" class="form-control">
+                                    <option value="Ouvert">Ouvert</option>
+                                    <option value="En cours">En cours</option>
+                                    <option value="Fermé">Fermé</option>
+                                </select>
+                                <span asp-validation-for="Statut" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="TechnicienAffecteId" class="control-label fw-bold">Technicien Affecté</label>
+                                <select asp-for="TechnicienAffecteId" class="form-control" asp-items="ViewBag.Techniciens">
+                                    <option value="">-- Non Affecté --</option>
+                                </select>
+                                <span asp-validation-for="TechnicienAffecteId" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    
+                    <div class="form-group d-flex justify-content-end">
+                        <a asp-action="Index" class="btn btn-secondary btn-lg me-3">
+                            <i class="bi bi-x-circle me-1"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-save me-1"></i> Enregistrer les modifications
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="alert alert-info shadow-sm mt-3 mt-md-0">
+                <p class="mb-1"><strong>Déclaré par :</strong> @(Model.Declarant?.Prenom ?? "") @(Model.Declarant?.Nom ?? "")</p>
+                <p class="mb-1"><strong>Le :</strong> @Model.DateDeclaration.ToString("dd/MM/yyyy HH:mm")</p>
+                <p class="mb-0"><strong>ID :</strong> @Model.Id</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

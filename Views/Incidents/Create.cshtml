@@ -1,0 +1,204 @@
+@model GestionITApp.Models.Incident
+@using Microsoft.AspNetCore.Identity 
+@using GestionITApp.Models
+@inject UserManager<ApplicationUser> UserManager // Injection du service
+
+@{
+    ViewData["Title"] = "Créer un Ticket d'Incident";
+    // Récupère l'ID de l'utilisateur connecté (DeclarantId)
+    var userId = UserManager.GetUserId(User); 
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5">
+                    <h2 class="card-title text-center mb-4">@ViewData["Title"]</h2>
+
+                    <form id="incident-create-form" data-declarant-id="@userId">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Titre" name="Titre" class="form-control rounded-3" placeholder="Titre de l'incident" />
+                            <label asp-for="Titre">Titre de l'incident</label>
+                            <span asp-validation-for="Titre" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <textarea asp-for="Description" name="Description" class="form-control rounded-3" placeholder="Description détaillée" style="height:120px"></textarea>
+                            <label asp-for="Description">Description</label>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select asp-for="Priorite" name="Priorite" class="form-select rounded-3">
+                                <option value="">-- Choisir la priorité --</option>
+                                <option value="Faible">Faible</option>
+                                <option value="Moyenne">Moyenne</option>
+                                <option value="Haute">Haute</option>
+                                <option value="Critique">Critique</option>
+                            </select>
+                            <label asp-for="Priorite">Priorité</label>
+                            <span asp-validation-for="Priorite" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-4">
+                            <select asp-for="TechnicienAffecteId" name="TechnicienAffecteId" class="form-select rounded-3" asp-items="ViewBag.Techniciens">
+                                <option value="">-- Choisir un Technicien (Optionnel) --</option>
+                            </select>
+                            <label asp-for="TechnicienAffecteId">Technicien Affecté</label>
+                            <span asp-validation-for="TechnicienAffecteId" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <button type="submit" class="btn btn-success btn-lg rounded-3">Déclarer l'incident</button>
+                            <a asp-action="Index" class="btn btn-secondary btn-lg rounded-3">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // --------------------------------------------------------
+        // PARTIE A : LOGIQUE INDEXEDDB (stockage local)
+        // --------------------------------------------------------
+        const DB_NAME = 'GestionITDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'pendingIncidents'; 
+        let dbInstance;
+
+        // Ouvre la connexion IndexedDB
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                if (dbInstance) {
+                    resolve(dbInstance);
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                
+                request.onsuccess = event => { dbInstance = event.target.result; resolve(dbInstance); };
+                request.onerror = event => { console.error("IndexedDB Error:", event.target.errorCode); reject(request.error); };
+                
+                request.onupgradeneeded = event => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        const store = db.createObjectStore(STORE_NAME, { keyPath: 'LocalId' });
+                        store.createIndex('StatusIndex', 'Status', { unique: false });
+                    }
+                };
+            });
+        }
+
+        const db = {
+            // Sauvegarde une tâche localement
+            addTask: async function(taskData) { 
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction([STORE_NAME], 'readwrite');
+                    const store = transaction.objectStore(STORE_NAME);
+                    
+                    // Ajoute l'ID unique et le statut de pending
+                    taskData.LocalId = self.crypto.randomUUID(); 
+                    taskData.Status = 'pending'; 
+
+                    const request = store.add(taskData);
+                    request.onsuccess = () => resolve(taskData);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+        };
+
+        // Demande au Service Worker de tenter une synchronisation dès que possible
+        async function registerSync() {
+            if ('serviceWorker' in navigator && 'SyncManager' in window) {
+                const registration = await navigator.serviceWorker.ready;
+                await registration.sync.register('sync-tasks');
+                console.log('Synchronisation en arrière-plan enregistrée.');
+            }
+        }
+        
+        // --------------------------------------------------------
+        // PARTIE B : GESTION DU FORMULAIRE ET DE LA SOUMISSION
+        // --------------------------------------------------------
+
+        const form = document.getElementById('incident-create-form');
+
+        // Fonction de redirection avec contournement du cache
+        function redirectToIncidents(message) {
+            alert(message);
+            // Ajout d'un timestamp à l'URL pour forcer le navigateur/Service Worker à recharger la page
+            window.location.href = '/Incidents?_t=' + new Date().getTime(); 
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Collecte des données via les attributs 'name'
+            const task = {
+                Titre: form.querySelector('[name="Titre"]').value,
+                Description: form.querySelector('[name="Description"]').value,
+                Priorite: form.querySelector('[name="Priorite"]').value,
+                TechnicienAffecteId: form.querySelector('[name="TechnicienAffecteId"]').value || null,
+                DeclarantId: form.dataset.declarantId,
+                DateCreation: new Date().toISOString()
+            };
+
+            if (!task.Titre || !task.Description || !task.Priorite) {
+                alert("Veuillez remplir le titre, la description et la priorité.");
+                return;
+            }
+
+            // 1. Tentative de soumission en ligne
+            if (navigator.onLine) {
+                try {
+                    // C'est l'URL de votre contrôleur API (vous devez avoir SyncApiController pour ce endpoint)
+                    const response = await fetch('/api/sync/tasks', { 
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        // Note: Ici, nous envoyons UNE tâche, le Service Worker envoie un tableau
+                        body: JSON.stringify([task]) 
+                    });
+
+                    if (response.ok) {
+                        // SUCCÈS : Redirection forcée
+                        redirectToIncidents('Incident créé avec succès en ligne !');
+                    } else {
+                        // Si le serveur répond avec une erreur (4xx, 5xx), on sauvegarde hors ligne par sécurité
+                        throw new Error('Erreur serveur lors de la soumission.');
+                    }
+                } catch (err) {
+                    console.warn('Erreur réseau ou serveur, tentative de sauvegarde offline...', err);
+                    await saveOffline(task);
+                    
+                    // ÉCHEC RÉSEAU : Redirection forcée après sauvegarde locale
+                    redirectToIncidents('Erreur réseau/serveur. Incident sauvegardé offline et sera synchronisé dès que possible.'); 
+                }
+            } else {
+                // 2. Hors ligne : Sauvegarde locale immédiate
+                await saveOffline(task);
+                
+                // HORS LIGNE : Redirection forcée après sauvegarde locale
+                redirectToIncidents('Hors ligne. Incident sauvegardé offline et sera synchronisé dès que possible.');
+            }
+        });
+
+        async function saveOffline(task) {
+            await db.addTask(task); // Sauvegarde la tâche dans IndexedDB
+            await registerSync();  // Demande au Service Worker de surveiller la connexion
+            form.reset();
+        }
+
+        // Événement pour détecter retour du réseau (fonctionnalité de secours)
+        window.addEventListener('online', async () => {
+            console.log('Retour en ligne, tentative de synchronisation...');
+            await registerSync();
+        });
+    </script>
+}

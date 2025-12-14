@@ -1,0 +1,189 @@
+@model GestionITApp.Models.Incident
+
+@{
+    ViewData["Title"] = $"Détails de l'incident n°{Model.Id}";
+    
+    string priorityColorClass = Model.Priorite switch
+    {
+        "Critique" => "bg-danger",
+        "Haute" => "bg-warning",
+        "Moyenne" => "bg-primary",
+        _ => "bg-secondary"
+    };
+
+    string statusBadgeClass = Model.Statut switch
+    {
+        "Ouvert" => "bg-danger",
+        "En cours" => "bg-warning text-dark",
+        "Fermé" => "bg-success",
+        _ => "bg-light text-dark"
+    };
+}
+
+<style>
+    .details-card-header {
+        border-bottom: 3px solid var(--bs-primary);
+        padding-bottom: 0.5rem;
+    }
+    .description-box {
+        background-color: #f8f9fa;
+        border-left: 5px solid var(--bs-info);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        white-space: pre-wrap;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="display-6 fw-bold text-dark">
+                    <i class="bi bi-ticket-detailed-fill me-2"></i> @Model.Titre
+                </h1>
+                
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning rounded-3 shadow-sm">
+                        <i class="bi bi-pencil-square me-1"></i> Modifier
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger rounded-3 shadow-sm">
+                        <i class="bi bi-trash me-1"></i> Supprimer
+                    </a>
+                </div>
+            </div>
+
+            <div class="card shadow-lg border-0 rounded-4 mb-5">
+                <div class="card-header bg-white details-card-header">
+                    <h4 class="mb-0 text-primary fw-bold">Détails de l'incident n°@Model.Id</h4>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <div class="row g-3 border-bottom pb-3 mb-3">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-muted">Statut Actuel</h6>
+                            <span class="badge @statusBadgeClass fs-5 p-2">
+                                <i class="bi bi-info-circle me-1"></i> @Model.Statut
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-muted">Priorité</h6>
+                            <span class="badge @priorityColorClass fs-5 p-2">
+                                <i class="bi bi-fire me-1"></i> @Model.Priorite
+                            </span>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold text-dark mt-4 mb-2">Description Complète</h5>
+                    <div class="description-box mb-4">
+                        @Model.Description
+                    </div>
+
+                    <h5 class="fw-bold text-dark mb-3">Historique & Assignation</h5>
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4 text-secondary"><i class="bi bi-person-fill me-2"></i> Déclarant</dt>
+                        <dd class="col-sm-8 text-dark">
+                            @if (Model.Declarant != null)
+                            {
+                                <span class="fw-bold">@Model.Declarant.Prenom @Model.Declarant.Nom</span> <span class="text-muted">(@Model.Declarant.Email)</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">N/A</span>
+                            }
+                        </dd>
+                        
+                        <dt class="col-sm-4 text-secondary"><i class="bi bi-person-gear me-2"></i> Technicien Affecté</dt>
+                        <dd class="col-sm-8 text-dark">
+                            @if (Model.TechnicienAffecte != null)
+                            {
+                                <span class="fw-bold text-success">@Model.TechnicienAffecte.Prenom @Model.TechnicienAffecte.Nom</span> <span class="text-muted">(@Model.TechnicienAffecte.Email)</span>
+                            }
+                            else
+                            {
+                                <span class="text-info">Non assigné</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4 text-secondary"><i class="bi bi-calendar-event me-2"></i> Déclaration</dt>
+                        <dd class="col-sm-8">@Model.DateDeclaration.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-4 text-secondary"><i class="bi bi-calendar-check me-2"></i> Résolution</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.DateResolution.HasValue)
+                            {
+                                <span class="fw-bold text-success">@Model.DateResolution.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                            }
+                            else
+                            {
+                                <span class="text-info">En cours...</span>
+                            }
+                        </dd>
+                    </dl>
+                    
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-5 p-3 bg-light rounded-4 shadow-sm">
+                <a asp-action="Index" class="btn btn-secondary btn-lg rounded-3">
+                    <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+                </a>
+                
+                <div class="d-flex gap-3">
+                    @if (Model.Statut == "Fermé")
+                    {
+                        <button type="button" class="btn btn-primary btn-lg rounded-3" data-bs-toggle="modal" data-bs-target="#reopenModal">
+                            <i class="bi bi-arrow-clockwise me-1"></i> Réouvrir le ticket
+                        </button>
+                    }
+                    else
+                    {
+                        <form asp-action="CloseTicket" asp-route-id="@Model.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success btn-lg rounded-3"
+                                    onclick="return confirm('Êtes-vous sûr de vouloir fermer ce ticket ? Cette action est irréversible.')">
+                                <i class="bi bi-check-circle me-1"></i> Fermer le ticket
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="reopenModal" tabindex="-1" aria-labelledby="reopenModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="reopenModalLabel">Réouvrir l'incident n°@Model.Id</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <form asp-action="ReopenTicket" asp-route-id="@Model.Id" method="post">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <p>Veuillez indiquer clairement la **raison** de la réouverture de cet incident.</p>
+                    <div class="mb-3">
+                        <label for="reopenReason" class="form-label fw-bold">Raison de la Réouverture :</label>
+                        <textarea class="form-control" id="reopenReason" name="reopenReason" rows="4" required></textarea>
+                        <div class="form-text">Ce motif sera enregistré dans l'historique de l'incident.</div>
+                    </div>
+                    <p class="text-muted small">L'action sera enregistrée sous votre nom (@(User.Identity.Name ?? "Utilisateur Actuel")).</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary rounded-3">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Confirmer la Réouverture
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

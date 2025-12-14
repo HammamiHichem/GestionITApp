@@ -1,0 +1,89 @@
+@model GestionITApp.Models.Projet
+
+@{
+    ViewData["Title"] = "Créer un Projet";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow border-0">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h4 class="mb-0">Créer un Nouveau Projet</h4>
+                </div>
+
+                <div class="card-body">
+                    <form asp-action="Create" method="post" novalidate>
+                        <div asp-validation-summary="All" class="alert alert-danger d-none" id="validationSummary"></div>
+
+                        <!-- Nom du Projet -->
+                        <div class="form-floating mb-3">
+                            <input asp-for="Nom" class="form-control" placeholder="Nom du projet" />
+                            <label asp-for="Nom">Nom du Projet</label>
+                            <span asp-validation-for="Nom" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-floating mb-3">
+                            <textarea asp-for="Description" class="form-control" placeholder="Description du projet" style="height:100px"></textarea>
+                            <label asp-for="Description">Description</label>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <!-- Date Début -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input asp-for="DateDebut" type="date" class="form-control" placeholder="Date de début" />
+                                    <label asp-for="DateDebut">Date de Début</label>
+                                    <span asp-validation-for="DateDebut" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <!-- Date Fin Estimée -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input asp-for="DateFinEstimee" type="date" class="form-control" placeholder="Date de fin estimée" />
+                                    <label asp-for="DateFinEstimee">Date de Fin Estimée</label>
+                                    <span asp-validation-for="DateFinEstimee" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statut -->
+                        <div class="form-floating mb-3">
+                            <select asp-for="Statut" class="form-select">
+                                <option value="">-- Sélectionner --</option>
+                                <option value="Planifié">Planifié</option>
+                                <option value="En cours">En cours</option>
+                                <option value="En revue">En revue</option>
+                                <option value="Terminé">Terminé</option>
+                            </select>
+                            <label asp-for="Statut">Statut</label>
+                            <span asp-validation-for="Statut" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Chef de Projet -->
+                        <div class="form-floating mb-4">
+                            <select asp-for="ChefProjetId" asp-items="ViewBag.ChefProjetId" class="form-select">
+                                <option value="">-- Sélectionner un Chef de Projet --</option>
+                            </select>
+                            <label asp-for="ChefProjetId">Chef de Projet</label>
+                            <span asp-validation-for="ChefProjetId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Boutons -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+                            <button type="submit" class="btn btn-primary">Créer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

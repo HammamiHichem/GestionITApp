@@ -1,0 +1,87 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "S'enregistrer";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5">
+                    <h2 class="card-title text-center mb-4">@ViewData["Title"]</h2>
+
+                    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Nom" class="form-control rounded-3" placeholder="Nom" autocomplete="Nom" />
+                            <label asp-for="Input.Nom">Nom</label>
+                            <span asp-validation-for="Input.Nom" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Prenom" class="form-control rounded-3" placeholder="Prénom" autocomplete="Prenom" />
+                            <label asp-for="Input.Prenom">Prénom</label>
+                            <span asp-validation-for="Input.Prenom" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Email" class="form-control rounded-3" placeholder="name@example.com" autocomplete="username" />
+                            <label asp-for="Input.Email">Email</label>
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Password" class="form-control rounded-3" placeholder="Mot de passe" autocomplete="new-password" />
+                            <label asp-for="Input.Password">Mot de passe</label>
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-4">
+                            <input asp-for="Input.ConfirmPassword" class="form-control rounded-3" placeholder="Confirmer le mot de passe" autocomplete="new-password" />
+                            <label asp-for="Input.ConfirmPassword">Confirmer le mot de passe</label>
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 btn-lg rounded-3 mb-3">S'enregistrer</button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="text-center mb-2">
+                        <h6>Ou s'enregistrer avec un service externe</h6>
+                    </div>
+
+                    @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                    {
+                        <div class="d-grid gap-2">
+                            @foreach (var provider in Model.ExternalLogins)
+                            {
+                                <form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                                    <button type="submit" class="btn btn-outline-primary rounded-3 mb-2" name="provider" value="@provider.Name">
+                                        @provider.DisplayName
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-center text-muted small">
+                            Aucun service d'authentification externe configuré.
+                        </p>
+                    }
+
+                    <div class="text-center mt-4">
+                        <a asp-page="./Login" class="link-primary">Vous avez déjà un compte ? Connectez-vous</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

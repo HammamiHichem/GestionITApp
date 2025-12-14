@@ -1,0 +1,45 @@
+@* Fichier : Views/Shared/_LoginPartial.cshtml *@
+@using Microsoft.AspNetCore.Identity
+@using GestionITApp.Models
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav">
+@if (SignInManager.IsSignedIn(User))
+{
+    // --- L'utilisateur est connecté ---
+    
+    // Récupération du nom ou de l'email pour l'affichage
+    var user = await UserManager.GetUserAsync(User);
+    var prenom = user?.Prenom ?? User.Identity.Name;
+
+    <li class="nav-item">
+        <a id="manage" class="nav-link text-dark" 
+           asp-area="Identity" asp-page="/Account/Manage/Index" 
+           title="Manage">
+            Bonjour @prenom !
+        </a>
+    </li>
+    <li class="nav-item">
+    <form id="logoutForm" class="form-inline" 
+          asp-area="Identity" 
+          asp-page="/Account/Logout" 
+          asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
+          method="post">  
+        <button id="logout" type="submit" class="nav-link btn btn-link text-dark">Déconnexion</button>
+    </form>
+</li>
+}
+else
+{
+    // --- L'utilisateur est déconnecté ---
+    
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">S'enregistrer</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Connexion</a>
+    </li>
+}
+</ul>

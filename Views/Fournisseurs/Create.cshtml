@@ -1,0 +1,61 @@
+@* Fichier : Views/Fournisseurs/Create.cshtml *@
+@model GestionITApp.Models.Fournisseur
+
+@{
+    ViewData["Title"] = "Créer un Fournisseur";
+}
+
+<h1>Ajouter un Fournisseur</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="form-group">
+                <label asp-for="NomSociete" class="control-label"></label>
+                <input asp-for="NomSociete" class="form-control" />
+                <span asp-validation-for="NomSociete" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <label asp-for="ContactPrincipal" class="control-label"></label>
+                <input asp-for="ContactPrincipal" class="form-control" />
+                <span asp-validation-for="ContactPrincipal" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <label asp-for="Telephone" class="control-label"></label>
+                <input asp-for="Telephone" class="form-control" />
+                <span asp-validation-for="Telephone" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <label asp-for="DetailsContrat" class="control-label"></label>
+                <textarea asp-for="DetailsContrat" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="DetailsContrat" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DateRenouvellement" class="control-label"></label>
+                <input asp-for="DateRenouvellement" type="date" class="form-control" />
+                <span asp-validation-for="DateRenouvellement" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Créer" class="btn btn-success" />
+                <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

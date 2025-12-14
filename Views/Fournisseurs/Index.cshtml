@@ -1,0 +1,42 @@
+@* Fichier : Views/Fournisseurs/Index.cshtml *@
+@model IEnumerable<GestionITApp.Models.Fournisseur>
+
+@{
+    ViewData["Title"] = "Gestion des Fournisseurs";
+}
+
+<h1>Liste des Fournisseurs / Prestataires</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Ajouter un nouveau fournisseur</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.NomSociete)</th>
+            <th>@Html.DisplayNameFor(model => model.ContactPrincipal)</th>
+            <th>@Html.DisplayNameFor(model => model.Telephone)</th>
+            <th>@Html.DisplayNameFor(model => model.DateRenouvellement)</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.NomSociete)</td>
+                <td>@Html.DisplayFor(modelItem => item.ContactPrincipal)</td>
+                <td>@Html.DisplayFor(modelItem => item.Telephone)</td>
+                <td>
+                    @(item.DateRenouvellement.HasValue ? item.DateRenouvellement.Value.ToShortDateString() : "N/A")
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Modifier</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Détails</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Supprimer</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
